@@ -28,6 +28,7 @@
             {% for entry in submitted %}
             <div class="submit_card_text"><em>Item Code:</em> {{ entry.item_code }}</div>
             <div class="submit_card_text"><em>Quantity:</em> {{ entry.quantity }}</div>
+            <div class="submit_card_text"><em>Time:</em> {{ entry.timestamp.strftime("%Y-%m-%d %H:%M:%S") }}</div>
             {% endfor %}
         </div>
     </div>

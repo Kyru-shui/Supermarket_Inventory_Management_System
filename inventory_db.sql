@@ -41,6 +41,7 @@ CREATE TABLE SUPPLY_ORDER (
     order_no        INT AUTO_INCREMENT  NOT NULL,
     amount_paid     DECIMAL(10,2)       NOT NULL,
     status          VARCHAR(10)         NOT NULL, -- placed, in_transit, arrived, error
+    order_timestamp DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (order_no)
 );
@@ -72,6 +73,7 @@ CREATE TABLE BRANCH_ITEMS (
 CREATE TABLE PURCHASE (
     purchase_no         SMALLINT            NOT NULL,
     amount_received     DECIMAL(10,2)       NOT NULL,
+	timestamp           DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (purchase_no)
 );
