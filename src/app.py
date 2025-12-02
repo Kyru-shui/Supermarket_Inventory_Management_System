@@ -1,5 +1,6 @@
 import json
 import os
+import random
 from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
@@ -319,15 +320,54 @@ def manager():
 
 @app.route("/inventory")
 def inventory():
-    email = request.args.get("email")
-    role = request.args.get("role")
-    items = Item.query.all()
-    return render_template("inventory.html", page="inventory", title="Inventory", items=items, role=role, email=email)
+    branch_selection = request.args.get("branch", None)
 
+    branch_id = session.get("branch_id")
+    if branch_selection is not None:
+        branch_id = int(branch_selection)
+    else:
+        branch_id = session.get("branch_id")
+
+    # get the dropdown branches
+    branches = Branch.query.order_by(Branch.branch_no).all()
+
+    items_view = []
+    # the "global" view of all supermarket inventory - shows from ITEMS, branch_id = 0 for global view
+    if branch_id == 0:
+        items = Item.query.all()
+        for item in items:
+            items_view.append({
+                "item_code": item.item_code,
+                "item_name": item.item_name,
+                "price": item.price,
+                "global_quantity": item.quantity,
+                "local_quantity": None, # this is not applicable for global obvs
+                "GMFlag": item.GMFlag,
+                "FFlag": item.FFlag,
+                "HFlag": item.HFlag,
+                "TFlag": item.TFlag,
+                "HBFlag": item.HBFlag
+            })
+    else:
+        # the branch view - left outer join: ITEMS <---> BRANCH_ITEMS - this returns tuples (Item, local_quantity_or_None)
+        quantity = (db.session.query(Item, BranchItems.local_quantity).outerjoin(BranchItems, (BranchItems.item_code == Item.item_code) & (BranchItems.branch_no == branch_id)).order_by(Item.item_code))        
+        for item, local_quantity in quantity.all():
+            items_view.append({
+                "item_code": item.item_code,
+                "item_name": item.item_name,
+                "price": item.price,
+                "global_quantity": item.quantity,
+                "local_quantity": int(local_quantity) if local_quantity is not None else 0,
+                "GMFlag": item.GMFlag,
+                "FFlag": item.FFlag,
+                "HFlag": item.HFlag,
+                "TFlag": item.TFlag,
+                "HBFlag": item.HBFlag
+            })
+
+    return render_template("inventory.html", page="inventory", title="Inventory", items=items_view, branches=branches, selected_branch=branch_id)
 
 # dummy generator
-import random
-
 def add_dummy_items(count: int):
     branches = Branch.query.all()  # get all branches
 

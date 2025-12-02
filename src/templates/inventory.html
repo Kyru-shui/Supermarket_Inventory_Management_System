@@ -4,5 +4,58 @@
     <h1>Inventory</h1>
     <p>Here you can view or update stock levels.</p>
 
+    <form method="get" action="{{ url_for('inventory') }}" class="inline-form">
+        <label for="branch_select">View inventory for:</label>
+
+        <select name="branch" id="branch_select" onchange="this.form.submit()">
+            <option value="0" {% if selected_branch == 0 %}selected{% endif %}>Global (all branches)</option>
+            {% for br in branches %}
+                <option value="{{ br.branch_no }}" {% if br.branch_no == selected_branch %}selected{% endif %}>
+                    Branch {{ br.branch_no }} — {{ br.branch_location }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <noscript><button type="submit">View</button></noscript>
+    </form>
+
+    <div class="table-responsive">
+        <table class="inventory-table">
+            <thead>
+                <tr>
+                    <th>Item Code</th>
+                    <th>Item Name</th>
+                    <th>Price</th>
+                    <th>Global Qty</th>
+                    {% if selected_branch != 0 %}
+                        <th>Branch Qty (Branch {{ selected_branch }})</th>
+                    {% endif %}
+                    <th>GM</th>
+                    <th>F</th>
+                    <th>H</th>
+                    <th>T</th>
+                    <th>HB</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for it in items %}
+                <tr>
+                    <td>{{ it.item_code }}</td>
+                    <td>{{ it.item_name }}</td>
+                    <td>{{ it.price }}</td>
+                    <td>{{ it.global_quantity }}</td>
+                    {% if selected_branch != 0 %}
+                        <td>{{ it.local_quantity }}</td>
+                    {% endif %}
+                    <td>{{ '✓' if it.GMFlag else '' }}</td>
+                    <td>{{ '✓' if it.FFlag else '' }}</td>
+                    <td>{{ '✓' if it.HFlag else '' }}</td>
+                    <td>{{ '✓' if it.TFlag else '' }}</td>
+                    <td>{{ '✓' if it.HBFlag else '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
