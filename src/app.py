@@ -178,8 +178,8 @@ def login():
             if employee_record:
                 branch_no = employee_record.branch_no
                 job_type = employee_record.job_type
-                session["branch_id"] = employee_record.branch_no
-                session["job_type"] = employee_record.job_type
+                # session["branch_id"] = employee_record.branch_no
+                # session["job_type"] = employee_record.job_type
                 # session["employee_email"] = employee_record.email
                 # session["employee_name"] = employee_record.emp_name
                 print("Stored branch ID:", branch_no)
@@ -267,7 +267,7 @@ def cashier():
             db.session.rollback()
             print(f"Database Error: {e}")
 
-    return render_template("cashier.html", page="cashier", title="Cashier", submitted=curr_cashier_logs)
+    return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs)
 
 
 @app.route("/manager", methods=["GET", "POST"])
@@ -320,6 +320,9 @@ def manager():
 
 @app.route("/inventory")
 def inventory():
+    email = request.args.get("email")
+    role = request.args.get("role")
+
     branch_selection = request.args.get("branch", None)
 
     branch_id = session.get("branch_id")
@@ -365,7 +368,8 @@ def inventory():
                 "HBFlag": item.HBFlag
             })
 
-    return render_template("inventory.html", page="inventory", title="Inventory", items=items_view, branches=branches, selected_branch=branch_id)
+    return render_template("inventory.html", page="inventory", title="Inventory", role=role, email=email, items=items_view, branches=branches, selected_branch=branch_id)
+
 
 # dummy generator
 def add_dummy_items(count: int):
