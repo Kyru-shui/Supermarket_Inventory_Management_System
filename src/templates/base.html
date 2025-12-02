@@ -11,15 +11,15 @@
     <div class="brand">Inventory System</div>
 
     <nav>
-        {% if role == "cashier" %}
-            <a href="/home?role={{role}}&email={{email}}" class="{% if page == 'home' %}active{% endif %}">Home</a>
-            <a href="/cashier?role={{role}}&email={{email}}" class="{% if page == 'cashier' %}active{% endif %}">Bill Purchase</a>
+        {% if role == "Cashier" %}
+            <a href="/home" class="{% if page == 'home' %}active{% endif %}">Home</a>
+            <a href="/cashier" class="{% if page == 'cashier' %}active{% endif %}">Bill Purchase</a>
             <a href="/login">Logout</a>
 
-        {% elif role == "manager" %}
-            <a href="/home?role={{role}}&email={{email}}" class="{% if page == 'home' %}active{% endif %}">Home</a>
-            <a href="/inventory?role={{role}}&email={{email}}" class="{% if page == 'inventory' %}active{% endif %}">Inventory</a>
-            <a href="/manager?role={{role}}&email={{email}}" class="{% if page == 'manager' %}active{% endif %}">Place Order</a>
+        {% elif role == "Manager" %}
+            <a href="/home" class="{% if page == 'home' %}active{% endif %}">Home</a>
+            <a href="/inventory" class="{% if page == 'inventory' %}active{% endif %}">Inventory</a>
+            <a href="/manager" class="{% if page == 'manager' %}active{% endif %}">Place Order</a>
             <a href="/login">Logout</a>
 
         <!-- login page -->

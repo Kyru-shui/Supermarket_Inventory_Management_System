@@ -178,18 +178,18 @@ def login():
             if employee_record:
                 branch_no = employee_record.branch_no
                 job_type = employee_record.job_type
-                # session["branch_id"] = employee_record.branch_no
-                # session["job_type"] = employee_record.job_type
-                # session["employee_email"] = employee_record.email
+                session["role"] = job_type
+                session["email"] = employee_record.email
+                session["branch_id"] = employee_record.branch_no
                 # session["employee_name"] = employee_record.emp_name
                 print("Stored branch ID:", branch_no)
                 print("Stored job type:", job_type)
 
                 if job_type.lower() == "cashier":
-                    return redirect(url_for("home", role="cashier", email=email))
+                    return redirect(url_for("home"))
 
                 if job_type.lower() == "manager":
-                    return redirect(url_for("home", role="manager", email=email))
+                    return redirect(url_for("home"))
 
             return redirect(url_for("login"))
 
@@ -202,15 +202,18 @@ def login():
 
 @app.route("/home")
 def home():
-    email = request.args.get("email")
-    role = request.args.get("role")
+    role = session.get("role")
+    email = session.get("email")
+    print("DEBUG SESSION:", dict(session))
     return render_template("home.html", page="home", title="Home", role=role, email=email)
 
 
 @app.route("/cashier", methods=["GET", "POST"])
 def cashier():
-    email = request.args.get("email")
-    role = request.args.get("role")
+    role = session.get("role")
+    email = session.get("email")
+    # email = request.args.get("email")
+    # role = request.args.get("role")
     if request.method == "POST":
         try:
             item_code = int(request.form.get("item_code"))
@@ -272,8 +275,10 @@ def cashier():
 
 @app.route("/manager", methods=["GET", "POST"])
 def manager():
-    email = request.args.get("email")
-    role = request.args.get("role")
+    role = session.get("role")
+    email = session.get("email")
+    # email = request.args.get("email")
+    # role = request.args.get("role")
     if request.method == "POST":
         try:
             item_code = int(request.form.get("item_code"))
@@ -320,8 +325,10 @@ def manager():
 
 @app.route("/inventory")
 def inventory():
-    email = request.args.get("email")
-    role = request.args.get("role")
+    role = session.get("role")
+    email = session.get("email")
+    # email = request.args.get("email")
+    # role = request.args.get("role")
 
     branch_selection = request.args.get("branch", None)
 
