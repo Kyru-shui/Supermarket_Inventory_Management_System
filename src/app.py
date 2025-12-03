@@ -48,7 +48,6 @@ class Branch(db.Model):
     company = db.relationship("SupermarketCompany", back_populates="branches")
     employees = db.relationship("Employee", back_populates="branch")  # <- FIXED
     order_placements = db.relationship("OrderPlacement", back_populates="branch")
-    offers = db.relationship("Offers", back_populates="branch")
     branch_items = db.relationship("BranchItems", back_populates="branch")
 
 
@@ -95,7 +94,6 @@ class Item(db.Model):
     HBFlag = db.Column(db.Boolean, default=False, nullable=False)
 
     order_contains = db.relationship("OrderContains", back_populates="item")
-    offers = db.relationship("Offers", back_populates="item")
     belongs_to = db.relationship("BelongsTo", back_populates="item")
     branch_items = db.relationship("BranchItems", back_populates="item")
 
@@ -138,16 +136,6 @@ class OrderContains(db.Model):
 
     supply_order = db.relationship("SupplyOrder", back_populates="order_contains")
     item = db.relationship("Item", back_populates="order_contains")
-
-class Offers(db.Model):
-    __tablename__ = "OFFERS"
-
-    branch_no = db.Column(db.BigInteger, db.ForeignKey("BRANCH.branch_no"), primary_key=True)
-    item_code = db.Column(db.SmallInteger, db.ForeignKey("ITEMS.item_code"), primary_key=True)
-    local_quantity = db.Column(db.SmallInteger, nullable=False)
-
-    branch = db.relationship("Branch", back_populates="offers")
-    item = db.relationship("Item", back_populates="offers")
 
 class BelongsTo(db.Model):
     __tablename__ = "BELONGS_TO"
