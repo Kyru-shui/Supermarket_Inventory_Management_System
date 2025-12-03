@@ -394,7 +394,11 @@ def inventory():
     if branch_id == 0:
         items_query = Item.query
         if search_term:
-            items_query = items_query.filter(Item.item_name.ilike(f"%{search_term}%"))
+            try:
+                items_query = items_query.filter(Item.item_code == int(search_term))
+            except ValueError:
+                items_query = items_query.filter(Item.item_name.ilike(f"%{search_term}%"))
+                
 
         items = items_query.order_by(sort_expression).all()
         for item in items:
@@ -418,7 +422,11 @@ def inventory():
         )
 
         if search_term:
-            quantity = quantity.filter(Item.item_name.ilike(f"%{search_term}%"))
+            try:
+                quantity = quantity.filter(Item.item_code == int(search_term))
+            except ValueError:
+                quantity = quantity.filter(Item.item_name.ilike(f"%{search_term}%"))
+                
 
         quantity = quantity.order_by(sort_expression)
         for item, local_quantity in quantity.all():
