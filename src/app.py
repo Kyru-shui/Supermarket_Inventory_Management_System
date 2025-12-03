@@ -226,7 +226,7 @@ def cashier():
             # fetch item by item code
             item = Item.query.filter_by(item_code=item_code).first()
             if not item:
-                return render_template("cashier.html", page="cashier", title="Cashier", submitted=curr_cashier_logs, error=f"Item {item_code} does not exist.")
+                return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs, error=f"Item {item_code} does not exist.")
 
             # fetch the same item as a branch item
             branch_item = BranchItems.query.filter_by(
@@ -235,11 +235,11 @@ def cashier():
             ).first()
 
             if not branch_item:
-                return render_template("cashier.html", page="cashier", title="Cashier", submitted=curr_cashier_logs, error=f"Item {item_code} not stocked in branch {branch_id}")
+                return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs, error=f"Item {item_code} not stocked in branch {branch_id}")
 
             # check stock - if there is not enough to sell, return error
             if branch_item.local_quantity < quantity:
-                return render_template("cashier.html", page="cashier", title="Cashier", submitted=curr_cashier_logs, error="Insufficient stock in branch.")
+                return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs, error="Insufficient stock in branch.")
 
             # decrease global and local quantities
             item.quantity -= quantity
@@ -288,7 +288,7 @@ def manager():
             item = Item.query.filter_by(item_code=item_code).first()
             if not item:
                 print(f"Error: Item {item_code} not found")
-                return render_template("manager.html", page="manager", title="Manager", submitted=curr_order_logs, error=f"Item {item_code} does not exist.")
+                return render_template("manager.html", page="manager", title="Manager", role=role, email=email, submitted=curr_order_logs, error=f"Item {item_code} does not exist.")
 
             # fetch the same item as a branch item
             branch_item = BranchItems.query.filter_by(branch_no=branch_id, item_code=item_code).first()
