@@ -5,8 +5,9 @@
     <p>Here you can view or update stock levels.</p>
 
     <form method="get" action="{{ url_for('inventory') }}" class="inline-form">
-        <label for="branch_select">View inventory for:</label>
 
+    <div class="filter-group">
+        <label for="branch_select">View inventory for</label>
         <select name="branch" id="branch_select" onchange="this.form.submit()">
             <option value="0" {% if selected_branch == 0 %}selected{% endif %}>Global (all branches)</option>
             {% for br in branches %}
@@ -15,13 +16,15 @@
                 </option>
             {% endfor %}
         </select>
+    </div>
 
-        <label for="search_term">Search name:</label>
+    <div class="filter-group">
+        <label for="search_term">Search name</label>
         <input type="search" name="search" id="search_term" value="{{ search_term }}" placeholder="e.g. apple" />
-        <button type="submit">Search</button>
+    </div>
 
-        <noscript><button type="submit">View</button></noscript>
-    </form>
+    <button type="submit">Search</button>
+</form>
 
     <div class="table-responsive">
         <table class="inventory-table">

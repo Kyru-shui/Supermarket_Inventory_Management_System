@@ -1,5 +1,5 @@
 import random
-from prices import PRICES
+from src.prices import PRICES
 
 supermarket_items = {
     "GeneralMerchandise": [

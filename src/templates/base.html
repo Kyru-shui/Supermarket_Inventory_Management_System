@@ -8,18 +8,18 @@
 
 <body>
 <header>
-    <div class="brand">Inventory System</div>
+    <div class="brand">SIMS</div>
 
     <nav>
         {% if role == "Cashier" %}
             <a href="/home" class="{% if page == 'home' %}active{% endif %}">Home</a>
-            <a href="/cashier" class="{% if page == 'cashier' %}active{% endif %}">Bill Purchase</a>
+            <a href="/billPurchase" class="{% if page == 'billPurchase' %}active{% endif %}">Bill Purchase</a>
             <a href="/login">Logout</a>
 
         {% elif role == "Manager" %}
             <a href="/home" class="{% if page == 'home' %}active{% endif %}">Home</a>
             <a href="/inventory" class="{% if page == 'inventory' %}active{% endif %}">Inventory</a>
-            <a href="/manager" class="{% if page == 'manager' %}active{% endif %}">Place Order</a>
+            <a href="/placeOrder" class="{% if page == 'placeOrder' %}active{% endif %}">Place Order</a>
             <a href="/login">Logout</a>
 
         <!-- login page -->

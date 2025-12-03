@@ -6,7 +6,7 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
 from sqlalchemy import func
-from items import get_random_item
+from src.items import get_random_item
 
 # Load .env variables
 load_dotenv()
@@ -209,8 +209,8 @@ def home():
     return render_template("home.html", page="home", title="Home", role=role, email=email)
 
 
-@app.route("/cashier", methods=["GET", "POST"])
-def cashier():
+@app.route("/billPurchase", methods=["GET", "POST"])
+def billPurchase():
     role = session.get("role")
     email = session.get("email")
     # email = request.args.get("email")
@@ -224,7 +224,7 @@ def cashier():
             # fetch item by item code
             item = Item.query.filter_by(item_code=item_code).first()
             if not item:
-                return render_template("cashier.html", page="cashier", title="Cashier",
+                return render_template("billPurchase.html", page="billPurchase", title="billPurchase",
                                        submitted=curr_cashier_logs,
                                        error=f"Item {item_code} does not exist.")
 
@@ -235,13 +235,13 @@ def cashier():
             ).first()
 
             if not branch_item:
-                return render_template("cashier.html", page="cashier", title="Cashier",
+                return render_template("billPurchase.html", page="billPurchase", title="billPurchase",
                                        submitted=curr_cashier_logs,
                                        error=f"Item {item_code} not stocked in branch {branch_id}")
 
             # check stock - if there is not enough to sell, return error
             if branch_item.local_quantity < quantity:
-                return render_template("cashier.html", page="cashier", title="Cashier",
+                return render_template("billPurchase.html", page="billPurchase", title="billPurchase",
                                        submitted=curr_cashier_logs,
                                        error="Insufficient stock in branch.")
 
@@ -271,11 +271,11 @@ def cashier():
             db.session.rollback()
             print(f"Database Error: {e}")
 
-    return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs)
+    return render_template("billPurchase.html", page="billPurchase", title="billPurchase", role=role, email=email, submitted=curr_cashier_logs)
 
 
-@app.route("/manager", methods=["GET", "POST"])
-def manager():
+@app.route("/placeOrder", methods=["GET", "POST"])
+def placeOrder():
     role = session.get("role")
     email = session.get("email")
     # email = request.args.get("email")
@@ -291,7 +291,7 @@ def manager():
             item = Item.query.filter_by(item_code=item_code).first()
             if not item:
                 print(f"Error: Item {item_code} not found")
-                return render_template("manager.html", page="manager", title="Manager", submitted=curr_order_logs, error=f"Item {item_code} does not exist.")
+                return render_template("placeOrder.html", page="placeOrder", title="placeOrder", submitted=curr_order_logs, error=f"Item {item_code} does not exist.")
 
             # fetch the same item as a branch item
             branch_item = BranchItems.query.filter_by(branch_no=branch_id, item_code=item_code).first()
@@ -324,7 +324,7 @@ def manager():
             db.session.rollback()
             print(f"Database Error: {e}")
 
-    return render_template("manager.html", page="manager", title="Manager", role=role, email=email, submitted=curr_order_logs)
+    return render_template("placeOrder.html", page="placeOrder", title="placeOrder", role=role, email=email, submitted=curr_order_logs)
 
 
 @app.route("/inventory")
