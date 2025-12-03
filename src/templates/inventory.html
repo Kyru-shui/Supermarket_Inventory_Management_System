@@ -11,10 +11,14 @@
             <option value="0" {% if selected_branch == 0 %}selected{% endif %}>Global (all branches)</option>
             {% for br in branches %}
                 <option value="{{ br.branch_no }}" {% if br.branch_no == selected_branch %}selected{% endif %}>
-                    Branch {{ br.branch_no }} — {{ br.branch_location }}
+                    Branch {{ br.branch_no }} - {{ br.branch_location }}
                 </option>
             {% endfor %}
         </select>
+
+        <label for="search_term">Search name:</label>
+        <input type="search" name="search" id="search_term" value="{{ search_term }}" placeholder="e.g. apple" />
+        <button type="submit">Search</button>
 
         <noscript><button type="submit">View</button></noscript>
     </form>
@@ -23,18 +27,58 @@
         <table class="inventory-table">
             <thead>
                 <tr>
-                    <th>Item Code</th>
-                    <th>Item Name</th>
-                    <th>Price</th>
-                    <th>Global Qty</th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='item_code', sort_dir=next_sort['item_code']) }}">
+                            Item Code {% if sort_by == 'item_code' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='item_name', sort_dir=next_sort['item_name']) }}">
+                            Item Name {% if sort_by == 'item_name' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='price', sort_dir=next_sort['price']) }}">
+                            Price {% if sort_by == 'price' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='global_quantity', sort_dir=next_sort['global_quantity']) }}">
+                            Global Qty {% if sort_by == 'global_quantity' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
                     {% if selected_branch != 0 %}
-                        <th>Branch Qty (Branch {{ selected_branch }})</th>
+                        <th>
+                            <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='local_quantity', sort_dir=next_sort['local_quantity']) }}">
+                                Branch Qty (Branch {{ selected_branch }}) {% if sort_by == 'local_quantity' %}({{ sort_dir|upper }}){% endif %}
+                            </a>
+                        </th>
                     {% endif %}
-                    <th>GM</th>
-                    <th>F</th>
-                    <th>H</th>
-                    <th>T</th>
-                    <th>HB</th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='GMFlag', sort_dir=next_sort['GMFlag']) }}">
+                            GM {% if sort_by == 'GMFlag' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='FFlag', sort_dir=next_sort['FFlag']) }}">
+                            F {% if sort_by == 'FFlag' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='HFlag', sort_dir=next_sort['HFlag']) }}">
+                            H {% if sort_by == 'HFlag' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='TFlag', sort_dir=next_sort['TFlag']) }}">
+                            T {% if sort_by == 'TFlag' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
+                    <th>
+                        <a href="{{ url_for('inventory', branch=selected_branch, search=search_term, sort_by='HBFlag', sort_dir=next_sort['HBFlag']) }}">
+                            HB {% if sort_by == 'HBFlag' %}({{ sort_dir|upper }}){% endif %}
+                        </a>
+                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -47,11 +91,11 @@
                     {% if selected_branch != 0 %}
                         <td>{{ it.local_quantity }}</td>
                     {% endif %}
-                    <td>{{ '✓' if it.GMFlag else '' }}</td>
-                    <td>{{ '✓' if it.FFlag else '' }}</td>
-                    <td>{{ '✓' if it.HFlag else '' }}</td>
-                    <td>{{ '✓' if it.TFlag else '' }}</td>
-                    <td>{{ '✓' if it.HBFlag else '' }}</td>
+                    <td>{{ 'X' if it.GMFlag else '' }}</td>
+                    <td>{{ 'X' if it.FFlag else '' }}</td>
+                    <td>{{ 'X' if it.HFlag else '' }}</td>
+                    <td>{{ 'X' if it.TFlag else '' }}</td>
+                    <td>{{ 'X' if it.HBFlag else '' }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

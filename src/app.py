@@ -5,6 +5,7 @@ from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
+from sqlalchemy import func
 from items import get_random_item
 
 # Load .env variables
@@ -294,6 +295,9 @@ def manager():
 
             # fetch the same item as a branch item
             branch_item = BranchItems.query.filter_by(branch_no=branch_id, item_code=item_code).first()
+            if branch_item is None:
+                branch_item = BranchItems(branch_no=branch_id, item_code=item_code, local_quantity=0)
+                db.session.add(branch_item)
 
             # increase quantities by the quantity requested in order
             item.quantity += quantity
@@ -341,10 +345,52 @@ def inventory():
     # get the dropdown branches
     branches = Branch.query.order_by(Branch.branch_no).all()
 
+    sort_by = request.args.get("sort_by", "item_code")
+    sort_dir = request.args.get("sort_dir", "asc")  
+    search_term = request.args.get("search", "").strip()
+
+    allowed_sort_fields = {
+        "item_code": Item.item_code,
+        "item_name": Item.item_name,
+        "price": Item.price,
+        "global_quantity": Item.quantity,
+        "GMFlag": Item.GMFlag,
+        "FFlag": Item.FFlag,
+        "HFlag": Item.HFlag,
+        "TFlag": Item.TFlag,
+        "HBFlag": Item.HBFlag
+    }
+
+    if branch_id != 0:
+        allowed_sort_fields["local_quantity"] = func.coalesce(BranchItems.local_quantity, 0)
+
+    if sort_by not in allowed_sort_fields:
+        sort_by = "item_code"
+
+    if sort_dir not in ["asc", "desc"]:
+        sort_dir = "asc"
+
+    sort_column = allowed_sort_fields[sort_by]
+    if sort_dir == "desc":
+        sort_expression = sort_column.desc()
+    else:
+        sort_expression = sort_column.asc()
+
+    next_sort = {}
+    for col in allowed_sort_fields:
+        if sort_by == col and sort_dir == "asc":
+            next_sort[col] = "desc"
+        else:
+            next_sort[col] = "asc"
+
     items_view = []
     # the "global" view of all supermarket inventory - shows from ITEMS, branch_id = 0 for global view
     if branch_id == 0:
-        items = Item.query.all()
+        items_query = Item.query
+        if search_term:
+            items_query = items_query.filter(Item.item_name.ilike(f"%{search_term}%"))
+
+        items = items_query.order_by(sort_expression).all()
         for item in items:
             items_view.append({
                 "item_code": item.item_code,
@@ -360,7 +406,15 @@ def inventory():
             })
     else:
         # the branch view - left outer join: ITEMS <---> BRANCH_ITEMS - this returns tuples (Item, local_quantity_or_None)
-        quantity = (db.session.query(Item, BranchItems.local_quantity).outerjoin(BranchItems, (BranchItems.item_code == Item.item_code) & (BranchItems.branch_no == branch_id)).order_by(Item.item_code))        
+        quantity = db.session.query(Item, BranchItems.local_quantity).outerjoin(
+            BranchItems,
+            (BranchItems.item_code == Item.item_code) & (BranchItems.branch_no == branch_id)
+        )
+
+        if search_term:
+            quantity = quantity.filter(Item.item_name.ilike(f"%{search_term}%"))
+
+        quantity = quantity.order_by(sort_expression)
         for item, local_quantity in quantity.all():
             items_view.append({
                 "item_code": item.item_code,
@@ -375,7 +429,20 @@ def inventory():
                 "HBFlag": item.HBFlag
             })
 
-    return render_template("inventory.html", page="inventory", title="Inventory", role=role, email=email, items=items_view, branches=branches, selected_branch=branch_id)
+    return render_template(
+        "inventory.html",
+        page="inventory",
+        title="Inventory",
+        role=role,
+        email=email,
+        items=items_view,
+        branches=branches,
+        selected_branch=branch_id,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
+        next_sort=next_sort,
+        search_term=search_term
+    )
 
 
 # dummy generator

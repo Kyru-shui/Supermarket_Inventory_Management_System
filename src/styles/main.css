@@ -111,3 +111,19 @@ main {
 .card tr:hover {
     background-color: #e0e0e0;
 }
+
+/* inventory sorting links */
+.inventory-table th a,
+.inventory-table th a:visited {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.inventory-table th a:hover,
+.inventory-table th a:focus {
+    color: #f3f7fb;
+    text-decoration: underline;
+}
