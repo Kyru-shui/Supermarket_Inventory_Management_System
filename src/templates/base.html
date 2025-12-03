@@ -7,6 +7,15 @@
 </head>
 
 <body>
+
+{% if error %}
+    <script>
+        window.onload = function() {
+            alert("{{ error }}");
+        }
+    </script>
+{% endif %}
+
 <header>
     <div class="brand">SIMS</div>
 

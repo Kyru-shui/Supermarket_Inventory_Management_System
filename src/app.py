@@ -55,9 +55,9 @@ class Branch(db.Model):
 class Employee(db.Model):
     __tablename__ = "EMPLOYEE"
 
-    employee_id = db.Column(db.BigInteger, primary_key=True)
+    employee_id = db.Column(db.BigInteger, unique=True, nullable=False)
     emp_name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(320), unique=True, nullable=False)
+    email = db.Column(db.String(320), primary_key=True)
     job_type = db.Column(db.String(20), nullable=False)
     branch_no = db.Column(db.BigInteger, db.ForeignKey("BRANCH.branch_no"), nullable=False)  # <- Add FK
 
@@ -238,13 +238,13 @@ def billPurchase():
             ).first()
 
             if not branch_item:
-                return render_template("billPurchase.html", page="billPurchase", title="billPurchase",
+                return render_template("billPurchase.html", page="billPurchase", title="billPurchase", role=role, email=email,
                                        submitted=curr_cashier_logs,
                                        error=f"Item {item_code} not stocked in branch {branch_id}")
 
             # check stock - if there is not enough to sell, return error
             if branch_item.local_quantity < quantity:
-                return render_template("billPurchase.html", page="billPurchase", title="billPurchase",
+                return render_template("billPurchase.html", page="billPurchase", title="billPurchase", role=role, email=email,
                                        submitted=curr_cashier_logs,
                                        error="Insufficient stock in branch.")
 
@@ -268,7 +268,7 @@ def billPurchase():
                 "quantity": quantity,
                 "branch_no": branch_id,
                 "purchase_no": new_purchase.purchase_no,
-                "timestamp": new_purchase.timestamp
+                "timestamp": new_purchase.timestamp,
             })
 
         except Exception as e:
@@ -282,8 +282,6 @@ def billPurchase():
 def placeOrder():
     role = session.get("role")
     email = session.get("email")
-    # email = request.args.get("email")
-    # role = request.args.get("role")
     if request.method == "POST":
         try:
             item_code = int(request.form.get("item_code"))
@@ -295,7 +293,7 @@ def placeOrder():
             item = Item.query.filter_by(item_code=item_code).first()
             if not item:
                 print(f"Error: Item {item_code} not found")
-                return render_template("placeOrder.html", page="placeOrder", title="placeOrder", submitted=curr_order_logs, error=f"Item {item_code} does not exist.")
+                return render_template("placeOrder.html", page="placeOrder", title="placeOrder", role=role, email=email, submitted=curr_order_logs, error=f"Item {item_code} does not exist.")
 
             # fetch the same item as a branch item
             branch_item = BranchItems.query.filter_by(branch_no=branch_id, item_code=item_code).first()
@@ -323,7 +321,7 @@ def placeOrder():
                 "quantity": quantity,
                 "branch_no": branch_id,
                 "status": new_order.status,
-                "timestamp": new_order.timestamp
+                "timestamp": new_order.timestamp,
             })
 
         except Exception as e:
@@ -565,7 +563,7 @@ if __name__ == "__main__":
         db.session.add_all([branch1, branch2])
         db.session.commit()
 
-        add_dummy_items(1000)
+        add_dummy_items(10_000)
         create_initial_employees()
 
     app.run(debug=True)
