@@ -6,7 +6,8 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
 from sqlalchemy import func
-from src.items import get_random_item
+from items import get_random_item
+from datetime import datetime
 
 # Load .env variables
 load_dotenv()
@@ -75,6 +76,7 @@ class SupplyOrder(db.Model):
     order_no = db.Column(db.Integer, primary_key=True, autoincrement=True)
     amount_paid = db.Column(db.Numeric(10, 2), nullable=False)
     status = db.Column(db.String(10), nullable=False)  # placed, in_transit, arrived, error
+    timestamp = db.Column(db.DateTime, default=datetime.now, nullable=False)
 
     order_contains = db.relationship("OrderContains", back_populates="supply_order")
     order_placements = db.relationship("OrderPlacement", back_populates="supply_order")
@@ -112,6 +114,7 @@ class Purchase(db.Model):
 
     purchase_no = db.Column(db.Integer, primary_key=True, autoincrement=True)
     amount_received = db.Column(db.Numeric(10, 2), nullable=False)
+    timestamp = db.Column(db.DateTime, default=datetime.now, nullable=False)
 
     belongs_to = db.relationship("BelongsTo", back_populates="purchase")
 
@@ -264,7 +267,8 @@ def billPurchase():
                 "item_code": item_code,
                 "quantity": quantity,
                 "branch_no": branch_id,
-                "purchase_no": new_purchase.purchase_no
+                "purchase_no": new_purchase.purchase_no,
+                "timestamp": new_purchase.timestamp
             })
 
         except Exception as e:
@@ -305,7 +309,7 @@ def placeOrder():
             print(f"Updated Item {item_code}: global={item.quantity}, branch {branch_id}={branch_item.local_quantity}")
 
             # create supply order
-            new_order = SupplyOrder(amount_paid = 0.00, status = "placed")
+            new_order = SupplyOrder(amount_paid = 0.00, status = "Placed", timestamp=datetime.now())
             db.session.add(new_order)
             db.session.flush()  # get order_no - again, not sure exactly how this works
             new_contain = OrderContains(order_no = new_order.order_no, item_code = item_code, quantity = quantity)
@@ -317,7 +321,9 @@ def placeOrder():
             curr_order_logs.append({
                 "item_code": item_code,
                 "quantity": quantity,
-                "branch_no": branch_id
+                "branch_no": branch_id,
+                "status": new_order.status,
+                "timestamp": new_order.timestamp
             })
 
         except Exception as e:
