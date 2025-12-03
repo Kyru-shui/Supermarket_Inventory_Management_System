@@ -54,9 +54,9 @@ class Branch(db.Model):
 class Employee(db.Model):
     __tablename__ = "EMPLOYEE"
 
-    employee_id = db.Column(db.BigInteger, primary_key=True)
+    employee_id = db.Column(db.BigInteger, unique=True, nullable=False)
     emp_name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(320), unique=True, nullable=False)
+    email = db.Column(db.String(320), primary_key=True)
     job_type = db.Column(db.String(20), nullable=False)
     branch_no = db.Column(db.BigInteger, db.ForeignKey("BRANCH.branch_no"), nullable=False)  # <- Add FK
 
@@ -235,11 +235,13 @@ def cashier():
             ).first()
 
             if not branch_item:
-                return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs, error=f"Item {item_code} not stocked in branch {branch_id}")
+                error = f"Item {item_code} not stocked in branch {branch_id}"
+                return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs, error=error)
 
             # check stock - if there is not enough to sell, return error
             if branch_item.local_quantity < quantity:
-                return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs, error="Insufficient stock in branch.")
+                error="Insufficient stock in branch."
+                return render_template("cashier.html", page="cashier", title="Cashier", role=role, email=email, submitted=curr_cashier_logs, error=error)
 
             # decrease global and local quantities
             item.quantity -= quantity
@@ -261,7 +263,7 @@ def cashier():
                 "quantity": quantity,
                 "branch_no": branch_id,
                 "purchase_no": new_purchase.purchase_no,
-                "timestamp": new_purchase.timestamp
+                "timestamp": new_purchase.timestamp,
             })
 
         except Exception as e:
@@ -275,8 +277,6 @@ def cashier():
 def manager():
     role = session.get("role")
     email = session.get("email")
-    # email = request.args.get("email")
-    # role = request.args.get("role")
     if request.method == "POST":
         try:
             item_code = int(request.form.get("item_code"))
@@ -288,7 +288,8 @@ def manager():
             item = Item.query.filter_by(item_code=item_code).first()
             if not item:
                 print(f"Error: Item {item_code} not found")
-                return render_template("manager.html", page="manager", title="Manager", role=role, email=email, submitted=curr_order_logs, error=f"Item {item_code} does not exist.")
+                error = error=f"Item {item_code} does not exist."
+                return render_template("manager.html", page="manager", title="Manager", role=role, email=email, submitted=curr_order_logs, error=error)
 
             # fetch the same item as a branch item
             branch_item = BranchItems.query.filter_by(branch_no=branch_id, item_code=item_code).first()
@@ -313,7 +314,7 @@ def manager():
                 "quantity": quantity,
                 "branch_no": branch_id,
                 "status": new_order.status,
-                "timestamp": new_order.timestamp
+                "timestamp": new_order.timestamp,
             })
 
         except Exception as e:
