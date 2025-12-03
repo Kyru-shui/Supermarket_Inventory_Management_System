@@ -215,7 +215,7 @@ def billPurchase():
             # fetch item by item code
             item = Item.query.filter_by(item_code=item_code).first()
             if not item:
-                return render_template("billPurchase.html", page="billPurchase", title="billPurchase",
+                return render_template("billPurchase.html", page="billPurchase", title="billPurchase", role=role, email=email,
                                        submitted=curr_cashier_logs,
                                        error=f"Item {item_code} does not exist.")
 
