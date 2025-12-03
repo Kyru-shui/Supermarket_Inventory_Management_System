@@ -5,7 +5,7 @@ Instructor: Dr. Leanne Wu
 
 T02: Group 2
 
-Group Members: Taha ghumman, Leonie Mertens, Adhira John
+Group Members: Taha Ghumman, Leonie Mertens, Adhira John
 
 ## **Overview**
 This project is an inventory management system designed for supermarket companies that operate one or more branches. The system supports efficient tracking of stock levels, organization of items by overlapping categories (such as Home Goods, Food, and Toiletries), and streamlined re-ordering when supplies run low.
